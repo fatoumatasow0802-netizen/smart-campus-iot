@@ -68,3 +68,27 @@ Essais réalisés sur Windows avec Docker Desktop, au commit `9cb4608`.
   incidents `valeur_impossible` pour `cpt-b1-01`, à 10 h 05 UTC (−500 W)
   et à 10 h 10 UTC (25 000 W), tous deux au statut `invalide`.
   Aucun point dans `mesures` pour ce compteur à ces deux instants.
+
+## Cas limites du silence
+
+Essais réussis le 11 décembre 2026 sur `b1714ba`, dans la pile isolée
+`smart-campus-tests-silence`. Les horodatages ci-dessous sont ceux du CSV,
+en UTC, le 8 décembre 2026.
+
+| Scénario | Résultat observé dans InfluxDB | Verdict |
+|---|---|---|
+| `silence-retour-a-20min.csv` | `cpt-b1-01` revient à 13 h 20 avec 810 W, après son relevé de 800 W à 13 h 00. Les deux points sont stockés et aucun incident `silence` n’est ouvert. | Réussi |
+| `silence-reprise-invalide.csv` | Pour `cpt-b1-01`, un silence s’ouvre à 14 h 20 et se résout à 14 h 25 avec le même `incident_id`. À 14 h 25, les −500 W donnent un événement distinct `valeur_impossible` au statut `invalide`. Aucun point `mesures` pour ce compteur à 14 h 25. Les deux autres compteurs ont chacun six mesures. | Réussi |
+
+Pour reproduire, préparer le certificat et les trois variables MQTT
+comme indiqué dans le README. Depuis la racine du dépôt, sur la pile
+d’essai dont le port MQTT/TLS est 18885, lancer :
+
+```powershell
+& .\.venv\Scripts\python.exe .\scripts\rejeu_complet.py --fichier .\tests\fixtures\silence-retour-a-20min.csv --cafile $ca --hote localhost --port 18885 --vitesse 600
+& .\.venv\Scripts\python.exe .\scripts\rejeu_complet.py --fichier .\tests\fixtures\silence-reprise-invalide.csv --cafile $ca --hote localhost --port 18885 --vitesse 600
+```
+
+Les sorties de rejeu confirment 12 et 14 messages publiés. Les contrôles
+InfluxDB sont conservés dans `preuve-silence-retour-20min-influxdb.txt`
+et `preuve-silence-reprise-invalide-influxdb.txt`.

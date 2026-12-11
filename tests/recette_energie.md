@@ -92,3 +92,23 @@ d’essai dont le port MQTT/TLS est 18885, lancer :
 Les sorties de rejeu confirment 12 et 14 messages publiés. Les contrôles
 InfluxDB sont conservés dans `preuve-silence-retour-20min-influxdb.txt`
 et `preuve-silence-reprise-invalide-influxdb.txt`.
+
+## Pic au seuil de référence de 6 000 W
+
+Scénario `fixtures/pic-seuil-reference.csv`, réussi sur le commit `b1714ba`.
+Le 8 décembre 2026 à 15 h 00 UTC, la mesure de 6 000 W ne déclenche aucun pic.
+À 15 h 05, 7 500 W ouvre l’incident `pic-cpt-b1-01-20261208T1505Z`.
+À 15 h 10, 8 000 W ne déclenche aucune nouvelle ouverture.
+À 15 h 15, le retour à 6 000 W résout le même incident.
+Les quatre mesures de `cpt-b1-01` sont présentes dans InfluxDB.
+
+Avec la même préparation du certificat et des variables MQTT que pour
+les cas limites du silence, lancer sur la pile de test :
+
+```powershell
+& .\.venv\Scripts\python.exe .\scripts\rejeu_complet.py --fichier .\tests\fixtures\pic-seuil-reference.csv --cafile $ca --hote localhost --port 18885 --vitesse 600
+```
+
+Traces : `preuve-pic-seuil-reference-rejeu.txt` et
+`preuve-pic-seuil-reference-influxdb.txt`.
+Le scénario `pic.csv` reste un essai distinct prévu pour un seuil de 1 000 W.

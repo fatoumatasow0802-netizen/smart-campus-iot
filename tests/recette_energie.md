@@ -1,4 +1,4 @@
-﻿# Recette énergie — Fatoumata
+﻿# Fiche de recette — énergie
 
 | Scénario | Résultat attendu | Résultat observé | Verdict |
 |---|---|---|---|
@@ -7,3 +7,4 @@
 | Valeur impossible (`fixtures/valeur-impossible.csv`) | Un incident au statut `invalide` et aucun point dans `mesures` pour le relevé à -500 W | MQTT/TLS confirme la réception à 10 h 05 UTC. InfluxDB contient le détail et le statut du même incident, sans point dans `mesures` | Réussi |
 | Pic de puissance (`fixtures/pic.csv`) | Avec un seuil de test de 1 000 W, ouvrir un incident à 1 500 W, garder le même incident à 1 600 W, puis le résoudre au retour à 1 000 W | Jeu de test prêt. Détection du pic absente de la version examinée. Le scénario n’a pas été exécuté sur la pile locale | À rejouer après intégration |
 | Silence d’un compteur (`fixtures/silence.csv`) | Avec un délai de test de 20 minutes, ouvrir un seul incident `silence` pour `cpt-b1-01` à 11 h 20 UTC, puis le résoudre à 11 h 30 avec le même `incident_id`. Les deux autres compteurs restent actifs | Jeu de test prêt. Détection du silence absente de la version examinée. Scénario non exécuté sur la pile locale | À rejouer après intégration |
+| Puissance au-dessus du plafond (`fixtures/au-dessus-du-plafond.csv`) | Avec un plafond de 20 000 W, le relevé à 25 000 W doit produire un incident `valeur_impossible` au statut `invalide`, sans point dans `mesures` pour le même compteur au même instant. | Sur le commit `9cb4608`, MQTT/TLS a reçu le relevé de `cpt-b1-01` le 8 décembre 2026 à 10 h 10 UTC. InfluxDB contient l’incident attendu et aucun point dans `mesures`. Preuve : `preuve-anomalies-recette-propre.txt`. | Réussi |
